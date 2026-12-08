@@ -31,6 +31,7 @@
       document.write('<script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js"><\/script>');
     }
   </script>
+  <script src="/js/runtime-config.js"></script>
   <script src="/js/api.js?v=20261115b"></script>
   <script src="/js/employee-notifications.js?v=20261115b"></script>
 
@@ -1482,7 +1483,7 @@
 // ══════════════════════════════════════════════════════════════════════════════
 // FRONTEND LOGIC & REAL-TIME WEBSOCKETS (EMPLOYEE WORKSPACE)
 // ══════════════════════════════════════════════════════════════════════════════
-const COMM_API_BASE = '/api/private-communication';
+const COMM_API_BASE = `${window.API_BASE || '/api'}/private-communication`;
 let currentChannelType = 'group'; // 'group' or 'direct'
 let allGroupMembers = [];
 let onlineUsersSet = new Set();
@@ -1544,7 +1545,7 @@ function initRealtimeSocket() {
   if (!token || typeof io === 'undefined') return;
 
   try {
-    socket = io({
+    socket = io(window.UPLOADS_BASE || undefined, {
       auth: { token },
       transports: ['websocket', 'polling'],
       reconnectionAttempts: 10,

@@ -3,6 +3,7 @@ const express = require('express');
 const http = require('http');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
 const db = require('./config/db');
 
 const authRoutes = require('./routes/auth');
@@ -147,12 +148,19 @@ app.use('/uploads/kyc_docs', express.static(path.join(__dirname, 'uploads', 'kyc
 app.use('/uploads/bank_logos', express.static(path.join(__dirname, 'uploads', 'bank_logos')));
 
 // ── SPA Fallback (serve login page for unknown routes) ──────────
+const frontendIndexPath = path.join(__dirname, '..', 'frontend', 'index.html');
 app.get('*', (req, res) => {
   // Only for non-API and non-uploads routes
   if (!req.path.startsWith('/api') && !req.path.startsWith('/uploads')) {
-    res.sendFile(path.join(__dirname, '..', 'frontend', 'index.html'));
+    if (fs.existsSync(frontendIndexPath)) {
+      return res.sendFile(frontendIndexPath);
+    }
+    if (req.path === '/' || req.path === '/health') {
+      return res.json({ success: true, service: 'cln-backend', status: 'ok' });
+    }
+    return res.status(404).json({ success: false, message: 'Not Found' });
   } else {
-    res.status(404).send('Not Found');
+    return res.status(404).send('Not Found');
   }
 });
 
