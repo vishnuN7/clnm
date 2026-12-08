@@ -1,6 +1,18 @@
 const mysql = require('mysql2/promise');
 
-const mysqlUrl = process.env.MYSQL_PUBLIC_URL || process.env.MYSQL_URL || process.env.DATABASE_URL || '';
+const rawMysqlUrl = process.env.MYSQL_PUBLIC_URL || process.env.MYSQL_URL || process.env.DATABASE_URL || '';
+
+// Strip unsupported `ssl-mode` query param (e.g. from Aiven/managed MySQL URLs) so mysql2 doesn't warn/throw
+const mysqlUrl = (() => {
+  if (!rawMysqlUrl) return '';
+  try {
+    const parsed = new URL(rawMysqlUrl);
+    parsed.searchParams.delete('ssl-mode');
+    return parsed.toString();
+  } catch {
+    return rawMysqlUrl;
+  }
+})();
 
 const sslConfig = process.env.NODE_ENV === 'production'
   ? { rejectUnauthorized: false }

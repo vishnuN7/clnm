@@ -1,4 +1,27 @@
 const db = require('../config/db');
+const ensureBankingTablesMigration = require('../migrations/create_banking_partner_tables');
+
+let bankingSchemaPromise = null;
+async function ensureBankingPartnerSchema(force = false) {
+  if (force) {
+    bankingSchemaPromise = null;
+  }
+  if (!bankingSchemaPromise) {
+    bankingSchemaPromise = ensureBankingTablesMigration().catch((err) => {
+      bankingSchemaPromise = null;
+      throw err;
+    });
+  }
+  return bankingSchemaPromise;
+}
+
+function isMissingSchemaError(err) {
+  if (!err) return false;
+  return err.code === 'ER_NO_SUCH_TABLE' ||
+         err.code === 'ER_BAD_FIELD_ERROR' ||
+         err.errno === 1146 ||
+         err.errno === 1054;
+}
 
 // ── URL Safety Validator ──────────────────────────────────────────────────
 function validatePortalUrl(urlStr) {
@@ -58,6 +81,7 @@ async function logAudit(adminId, actionType, targetType, targetId, details, req)
  */
 exports.getAdminSummary = async (req, res) => {
   try {
+    await ensureBankingPartnerSchema();
     const [[totalRow]] = await db.query(
       'SELECT COUNT(*) AS total FROM banking_partner_portals WHERE deleted_at IS NULL'
     );
@@ -102,6 +126,7 @@ exports.getAdminSummary = async (req, res) => {
  */
 exports.getAdminPortals = async (req, res) => {
   try {
+    await ensureBankingPartnerSchema();
     const [portals] = await db.query(
       `SELECT id, name, location, login_url, description, logo_url, institution_type, status, display_order, created_at, updated_at
        FROM banking_partner_portals
@@ -125,6 +150,7 @@ exports.getAdminPortals = async (req, res) => {
  */
 exports.createPortal = async (req, res) => {
   try {
+    await ensureBankingPartnerSchema();
     const adminId = req.user.id;
     let { name, location, login_url, description, logo_url, institution_type, status, display_order } = req.body;
 
@@ -152,12 +178,22 @@ exports.createPortal = async (req, res) => {
     description = description ? String(description).trim() : null;
     logo_url = logo_url ? String(logo_url).trim() : null;
 
-    const [result] = await db.query(
-      `INSERT INTO banking_partner_portals 
+    const insertSql = `INSERT INTO banking_partner_portals 
        (name, location, login_url, description, logo_url, institution_type, status, display_order, created_by, updated_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [name, location, login_url, description, logo_url, institution_type, status, display_order, adminId, adminId]
-    );
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+    const insertParams = [name, location, login_url, description, logo_url, institution_type, status, display_order, adminId, adminId];
+
+    let result;
+    try {
+      [result] = await db.query(insertSql, insertParams);
+    } catch (insertErr) {
+      if (isMissingSchemaError(insertErr)) {
+        await ensureBankingPartnerSchema(true);
+        [result] = await db.query(insertSql, insertParams);
+      } else {
+        throw insertErr;
+      }
+    }
 
     const portalId = result.insertId;
 
@@ -189,6 +225,7 @@ exports.createPortal = async (req, res) => {
  */
 exports.updatePortal = async (req, res) => {
   try {
+    await ensureBankingPartnerSchema();
     const adminId = req.user.id;
     const portalId = parseInt(req.params.id, 10);
     if (!portalId) {
@@ -357,6 +394,7 @@ exports.deletePortal = async (req, res) => {
  */
 exports.getAdminEmployees = async (req, res) => {
   try {
+    await ensureBankingPartnerSchema();
     // 1. Get total active portals count
     const [[activePortalsCountRow]] = await db.query(
       'SELECT COUNT(*) as count FROM banking_partner_portals WHERE deleted_at IS NULL AND status = "Active"'
@@ -647,6 +685,7 @@ exports.bulkUpdatePortalAccess = async (req, res) => {
  */
 exports.getAuditLogs = async (req, res) => {
   try {
+    await ensureBankingPartnerSchema();
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 15));
     const offset = (page - 1) * limit;
@@ -746,6 +785,7 @@ exports.getAuditLogs = async (req, res) => {
  */
 exports.getEmployeeStatus = async (req, res) => {
   try {
+    await ensureBankingPartnerSchema();
     const employeeId = req.user.id;
 
     const [[user]] = await db.query(
@@ -778,6 +818,7 @@ exports.getEmployeeStatus = async (req, res) => {
  */
 exports.getEmployeePortals = async (req, res) => {
   try {
+    await ensureBankingPartnerSchema();
     const employeeId = req.user.id;
 
     // 1. Verify active employee

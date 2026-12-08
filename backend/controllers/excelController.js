@@ -96,7 +96,7 @@ const SUB_DISP_MAP = {
     'Follow Up Tomorrow', 'Need Salary Slip', 'Need Bank Statement', 'Other'
   ],
   'Not Connected': [
-    'Number Busy', 'Switched Off', 'Out of Network', 'Try Again Later', 'Other'
+    'Number Busy', 'Switched Off', 'Out of Network', 'No Incoming Call', 'Try Again Later', 'Other'
   ],
   'Busy': [
     'Try Later', 'Scheduled Callback', 'Call in 15 Mins', 'Call in 1 Hour', 'Other'

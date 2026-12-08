@@ -2223,6 +2223,196 @@
   window.getLenderProfile = getLenderProfile;
 
   /**
+   * Bank-specific PDF header, last-page footer metadata layouts & filename styles
+   * so each lender's exported PDF carries a distinct arrangement and clean filename.
+   */
+  var LENDER_PDF_STYLES = {
+    default: {
+      headerLayout: 'left_stacked',
+      footerLayout: 'right_align',
+      order: ['facility', 'reference', 'method', 'generated'],
+      filePattern: {
+        repayment: 'Loan_Repayment_Schedule_Dixit_Lending_{amount}.pdf',
+        flat: 'Loan_Repayment_Schedule_Flat_Dixit_Lending_{amount}.pdf',
+        eligibility: 'Loan_Eligibility_Assessment_Dixit_Lending_{amount}.pdf',
+        compare: 'Loan_Comparison_Dixit_Lending_{extra}_{amount}.pdf',
+        transfer: 'Balance_Transfer_Analysis_Dixit_Lending_{amount}.pdf'
+      }
+    },
+    icici_bank: {
+      headerLayout: 'split_right_title',
+      footerLayout: 'right_col',
+      order: ['facility', 'reference', 'method', 'generated'],
+      filePattern: {
+        repayment: 'ICICI_Amortization_Schedule_{amount}.pdf',
+        flat: 'ICICI_Flat_Amortization_{amount}.pdf',
+        eligibility: 'ICICI_Eligibility_Estimate_{amount}.pdf',
+        compare: 'ICICI_vs_{extra}_Loan_Comparison_{amount}.pdf',
+        transfer: 'ICICI_Balance_Transfer_Plan_{amount}.pdf'
+      }
+    },
+    hdfc_bank: {
+      headerLayout: 'left_stacked',
+      footerLayout: 'right_ruled',
+      order: ['facility', 'reference', 'method', 'generated'],
+      filePattern: {
+        repayment: 'HDFC-Loan-Schedule-INR{amount}.pdf',
+        flat: 'HDFC-Flat-Schedule-INR{amount}.pdf',
+        eligibility: 'HDFC-Eligibility-Summary-INR{amount}.pdf',
+        compare: 'HDFC-vs-{extra}-Comparison-INR{amount}.pdf',
+        transfer: 'HDFC-Refinance-Analysis-INR{amount}.pdf'
+      }
+    },
+    indusind_bank: {
+      headerLayout: 'split_right_title',
+      footerLayout: 'right_align',
+      order: ['facility', 'reference', 'method', 'generated'],
+      filePattern: {
+        repayment: 'IndusInd_Repayment_Plan_{amount}.pdf',
+        flat: 'IndusInd_Flat_Repayment_Plan_{amount}.pdf',
+        eligibility: 'IndusInd_Loan_Eligibility_{amount}.pdf',
+        compare: 'IndusInd_{extra}_Facility_Compare_{amount}.pdf',
+        transfer: 'IndusInd_Transfer_Benefit_{amount}.pdf'
+      }
+    },
+    state_bank_of_india: {
+      headerLayout: 'split_right_logo',
+      footerLayout: 'right_ruled',
+      order: ['facility', 'reference', 'method', 'generated'],
+      filePattern: {
+        repayment: 'SBI_EMI_Schedule_{amount}.pdf',
+        flat: 'SBI_Flat_EMI_Schedule_{amount}.pdf',
+        eligibility: 'SBI_Loan_Assessment_{amount}.pdf',
+        compare: 'SBI_{extra}_Comparison_Sheet_{amount}.pdf',
+        transfer: 'SBI_Balance_Transfer_Report_{amount}.pdf'
+      }
+    },
+    axis_bank: {
+      headerLayout: 'left_stacked_accent',
+      footerLayout: 'right_accent',
+      order: ['facility', 'reference', 'method', 'generated'],
+      filePattern: {
+        repayment: 'AxisBank_Installment_Schedule_{amount}.pdf',
+        flat: 'AxisBank_Flat_Installment_Schedule_{amount}.pdf',
+        eligibility: 'AxisBank_Eligibility_Report_{amount}.pdf',
+        compare: 'AxisBank_vs_{extra}_Matrix_{amount}.pdf',
+        transfer: 'AxisBank_Balance_Transfer_{amount}.pdf'
+      }
+    },
+    bajaj_finance: {
+      headerLayout: 'split_right_logo',
+      footerLayout: 'right_col',
+      order: ['facility', 'reference', 'method', 'generated'],
+      filePattern: {
+        repayment: 'BajajFinserv_EMI_Statement_{amount}.pdf',
+        flat: 'BajajFinserv_Flat_EMI_Statement_{amount}.pdf',
+        eligibility: 'BajajFinserv_Sanction_Estimate_{amount}.pdf',
+        compare: 'BajajFinserv_{extra}_Offer_Compare_{amount}.pdf',
+        transfer: 'BajajFinserv_Refinance_Statement_{amount}.pdf'
+      }
+    },
+    muthoot_finance: {
+      headerLayout: 'left_stacked',
+      footerLayout: 'right_col',
+      order: ['facility', 'reference', 'method', 'generated'],
+      filePattern: {
+        repayment: 'Muthoot_Facility_Schedule_{amount}.pdf',
+        flat: 'Muthoot_Flat_Facility_Schedule_{amount}.pdf',
+        eligibility: 'Muthoot_Eligibility_Note_{amount}.pdf',
+        compare: 'Muthoot_{extra}_Rate_Comparison_{amount}.pdf',
+        transfer: 'Muthoot_Balance_Transfer_Note_{amount}.pdf'
+      }
+    },
+    tata_capital: {
+      headerLayout: 'mirrored_right',
+      footerLayout: 'right_align',
+      order: ['facility', 'reference', 'method', 'generated'],
+      filePattern: {
+        repayment: 'TataCapital_Repayment_Chart_{amount}.pdf',
+        flat: 'TataCapital_Flat_Repayment_Chart_{amount}.pdf',
+        eligibility: 'TataCapital_Eligibility_Chart_{amount}.pdf',
+        compare: 'TataCapital_{extra}_Comparison_{amount}.pdf',
+        transfer: 'TataCapital_Transfer_Calculation_{amount}.pdf'
+      }
+    },
+    incred_finance: {
+      headerLayout: 'split_right_logo',
+      footerLayout: 'right_accent',
+      order: ['facility', 'reference', 'method', 'generated'],
+      filePattern: {
+        repayment: 'InCred_EMI_Breakup_{amount}.pdf',
+        flat: 'InCred_Flat_EMI_Breakup_{amount}.pdf',
+        eligibility: 'InCred_Eligibility_Breakup_{amount}.pdf',
+        compare: 'InCred_{extra}_Loan_Comparison_{amount}.pdf',
+        transfer: 'InCred_Balance_Transfer_Summary_{amount}.pdf'
+      }
+    },
+    idfc_first_bank: {
+      headerLayout: 'split_right_title',
+      footerLayout: 'right_col',
+      order: ['facility', 'reference', 'method', 'generated'],
+      filePattern: {
+        repayment: 'IDFC_FIRST_Loan_Calendar_{amount}.pdf',
+        flat: 'IDFC_FIRST_Flat_Loan_Calendar_{amount}.pdf',
+        eligibility: 'IDFC_FIRST_Eligibility_Profile_{amount}.pdf',
+        compare: 'IDFC_FIRST_vs_{extra}_Comparison_{amount}.pdf',
+        transfer: 'IDFC_FIRST_Transfer_Analysis_{amount}.pdf'
+      }
+    },
+    lt_finance: {
+      headerLayout: 'left_stacked_accent',
+      footerLayout: 'right_accent',
+      order: ['facility', 'reference', 'method', 'generated'],
+      filePattern: {
+        repayment: 'LTFinance_Payment_Schedule_{amount}.pdf',
+        flat: 'LTFinance_Flat_Payment_Schedule_{amount}.pdf',
+        eligibility: 'LTFinance_Eligibility_Sheet_{amount}.pdf',
+        compare: 'LTFinance_{extra}_Facility_Compare_{amount}.pdf',
+        transfer: 'LTFinance_Balance_Transfer_Sheet_{amount}.pdf'
+      }
+    }
+  };
+
+  function getLenderPdfStyle(lender) {
+    var id = lender && (lender.id || lender.key);
+    if (id && LENDER_PDF_STYLES[id]) {
+      return LENDER_PDF_STYLES[id];
+    }
+    var fallbackKeys = ['icici_bank', 'indusind_bank', 'axis_bank', 'muthoot_finance', 'idfc_first_bank', 'lt_finance'];
+    var seed = String((lender && (lender.fileSlug || lender.shortName || lender.name)) || 'default');
+    var hash = 0;
+    for (var i = 0; i < seed.length; i++) {
+      hash = ((hash << 5) - hash) + seed.charCodeAt(i);
+      hash |= 0;
+    }
+    return LENDER_PDF_STYLES[fallbackKeys[Math.abs(hash) % fallbackKeys.length]];
+  }
+
+  function getLenderPdfFilename(lender, reportType, principal, extraLender) {
+    var safePrincipal = String(principal || '').replace(/[^a-zA-Z0-9_-]/g, '') || '0';
+    var id = lender && (lender.id || lender.key);
+    var slug = (lender && lender.fileSlug) ? String(lender.fileSlug).replace(/[^a-zA-Z0-9_-]/g, '_') : 'Lender';
+    var extraSlug = (extraLender && extraLender.fileSlug) ? String(extraLender.fileSlug).replace(/[^a-zA-Z0-9_-]/g, '_') : 'Option2';
+    var typeKey = reportType || 'repayment';
+
+    if (id && LENDER_PDF_STYLES[id] && LENDER_PDF_STYLES[id].filePattern && LENDER_PDF_STYLES[id].filePattern[typeKey]) {
+      return LENDER_PDF_STYLES[id].filePattern[typeKey]
+        .replace('{amount}', safePrincipal)
+        .replace('{extra}', extraSlug);
+    }
+
+    var fallbackSuffix = {
+      repayment: slug + '_Repayment_Schedule_' + safePrincipal + '.pdf',
+      flat: slug + '_Flat_Repayment_Schedule_' + safePrincipal + '.pdf',
+      eligibility: slug + '_Eligibility_Assessment_' + safePrincipal + '.pdf',
+      compare: slug + '_vs_' + extraSlug + '_Comparison_' + safePrincipal + '.pdf',
+      transfer: slug + '_Balance_Transfer_Analysis_' + safePrincipal + '.pdf'
+    };
+    return fallbackSuffix[typeKey] || (slug + '_Loan_Schedule_' + safePrincipal + '.pdf');
+  }
+  window.getLenderPdfFilename = getLenderPdfFilename;
+
+  /**
    * Universal Institutional PDF Header Renderer (Compact 52pt Bank-Themed Geometry)
    * Encloses [BANK LOGO] INSTITUTION NAME inside a thin white rectangular outline.
    * Background inside the outline is 100% transparent so the original bank header color shows through.
@@ -2234,6 +2424,13 @@
     var primaryBrand = lender.primaryColor || asset.primaryColor || [15, 39, 71];
     var secondaryBrand = lender.secondaryColor || asset.secondaryColor || [15, 139, 113];
     var headerHeight = 50;
+
+    // Store metadata on doc so renderLenderPdfPageDecorations renders it in the last-page footer
+    doc.__lenderPdfMeta = {
+      refCode: refCode || '',
+      generatedDate: generatedDate || '',
+      facilityMethod: facilityMethod || ''
+    };
 
     // 1. Primary Full-Width Bank Header Banner (50pt)
     doc.setFillColor.apply(doc, primaryBrand);
@@ -2256,33 +2453,30 @@
 
     var useOutlinedContainer = isHdfc || (asset.logoMode === 'emblem' || asset.logoMode === 'outline' || !logoData || asset.logoMode !== 'direct');
 
-    if (!useOutlinedContainer && logoData && (asset.logoMode === 'direct' || aspect > 2.2)) {
-      // Direct high-resolution lockup on authentic institutional background (Zero outline box)
-      var maxLogoW = 125;
-      var maxLogoH = 18;
-      var logoH = maxLogoH;
-      var logoW = logoH * aspect;
-      if (logoW > maxLogoW) {
-        logoW = maxLogoW;
-        logoH = logoW / aspect;
+    function drawLogoAt(anchorX, topY, alignRight) {
+      if (!useOutlinedContainer && logoData && (asset.logoMode === 'direct' || aspect > 2.2)) {
+        var maxLogoW = 125;
+        var maxLogoH = 18;
+        var logoH = maxLogoH;
+        var logoW = logoH * aspect;
+        if (logoW > maxLogoW) {
+          logoW = maxLogoW;
+          logoH = logoW / aspect;
+        }
+        var logoX = alignRight ? (anchorX - logoW) : anchorX;
+        var logoY = topY + (maxLogoH - logoH) / 2;
+        try {
+          doc.addImage(logoData, 'PNG', logoX, logoY, logoW, logoH, undefined, 'FAST');
+        } catch (e) {
+          console.warn('PDF Header Logo embed error:', e);
+        }
+        return { x: logoX, y: logoY, width: logoW, height: logoH };
       }
-      var logoY = 8 + (maxLogoH - logoH) / 2;
-      try {
-        doc.addImage(logoData, 'PNG', 40, logoY, logoW, logoH, undefined, 'FAST');
-      } catch (e) {
-        console.warn('PDF Header Logo embed error:', e);
-      }
-    } else {
-      // Universal Outlined Branding Container for institutions with emblem (Sharp corners, transparent interior)
-      var boxX = 40;
-      var boxY = 8;
+
       var boxH = 18;
       var emblemData = faviconData || logoData;
       var emblemH = 13;
       var emblemW = 13;
-      var emblemX = boxX + 4;
-      var emblemY = boxY + 2.5;
-
       var instName = (lender.shortName || (asset && asset.shortName) || lender.name || (asset && asset.name) || 'DIXIT LENDING SOLUTION').toUpperCase();
       if (isHdfc) {
         instName = 'HDFC BANK';
@@ -2291,12 +2485,15 @@
       doc.setFont(fontName, 'bold');
       doc.setFontSize(8.5);
       var nameW = doc.getTextWidth(instName);
-      var boxW = (emblemX + emblemW + 6 + nameW + 5.5) - boxX;
+      var boxW = 4 + emblemW + 6 + nameW + 5.5;
+      var boxX = alignRight ? (anchorX - boxW) : anchorX;
+      var boxY = topY;
+      var emblemX = boxX + 4;
+      var emblemY = boxY + 2.5;
 
-      // Clean, consistent thin white rectangular outline with SHARP CORNERS (stroke ONLY, NO FILL)
       doc.setDrawColor(255, 255, 255);
       doc.setLineWidth(0.75);
-      doc.rect(boxX, boxY, boxW, boxH, 'S'); // Sharp corners as required!
+      doc.rect(boxX, boxY, boxW, boxH, 'S');
 
       if (emblemData) {
         try {
@@ -2308,29 +2505,36 @@
 
       doc.setTextColor(255, 255, 255);
       doc.text(instName, emblemX + emblemW + 6, boxY + 12.5);
+      return { x: boxX, y: boxY, width: boxW, height: boxH };
     }
 
-    // 3. Document Title in Bold White Typography (forming a tight, cohesive group with the logo)
-    // Positioned at Y = 42, with 8pt breathing space to header bottom (Y = 50)
-    doc.setFont(fontName, 'bold');
-    doc.setFontSize(11.5);
-    doc.setTextColor(255, 255, 255);
-    doc.text(String(docTitle || 'LOAN REPAYMENT SCHEDULE'), 40, 42);
+    function drawDocTitle(x, y, align) {
+      doc.setFont(fontName, 'bold');
+      doc.setFontSize(11.5);
+      doc.setTextColor(255, 255, 255);
+      doc.text(String(docTitle || 'LOAN REPAYMENT SCHEDULE'), x, y, align ? { align: align } : undefined);
+    }
 
-    // 4. Right-aligned Header Metadata with High Contrast & Uniform 9pt Spacing
-    doc.setFont(fontName, 'bold');
-    doc.setFontSize(7.5);
-    doc.setTextColor(255, 255, 255);
-    doc.text('Reference: ' + String(refCode || ''), 555, 14, { align: 'right' });
+    var styleCfg = getLenderPdfStyle(lender);
+    var headerLayout = styleCfg.headerLayout || 'left_stacked';
 
-    var subtextColor = asset.headerSubtextColor || [220, 235, 250];
-    doc.setFont(fontName, 'normal');
-    doc.setFontSize(7.5);
-    doc.setTextColor.apply(doc, subtextColor);
-    doc.text('Generated: ' + String(generatedDate || ''), 555, 23, { align: 'right' });
-    doc.text('Facility: ' + String(lender.shortName || lender.name || (asset && (asset.shortName || asset.name)) || ''), 555, 32, { align: 'right' });
-    if (facilityMethod) {
-      doc.text('Method: ' + String(facilityMethod), 555, 41, { align: 'right' });
+    if (headerLayout === 'mirrored_right') {
+      drawLogoAt(555, 8, true);
+      drawDocTitle(555, 42, 'right');
+    } else if (headerLayout === 'split_right_title') {
+      drawLogoAt(40, 16, false);
+      drawDocTitle(555, 29, 'right');
+    } else if (headerLayout === 'split_right_logo') {
+      drawDocTitle(40, 29, null);
+      drawLogoAt(555, 16, true);
+    } else if (headerLayout === 'left_stacked_accent') {
+      drawLogoAt(40, 8, false);
+      drawDocTitle(40, 42, null);
+      doc.setFillColor.apply(doc, secondaryBrand);
+      doc.rect(557.5, 9, 2.5, 34, 'F');
+    } else {
+      drawLogoAt(40, 8, false);
+      drawDocTitle(40, 42, null);
     }
   }
   window.renderLenderPdfHeader = renderLenderPdfHeader;
@@ -2338,7 +2542,8 @@
   /**
    * Universal Multi-Page Continuation Headers & Regulatory Disclaimers Renderer
    * Renders compact bank-themed running banner on page 2+, hairline footer divider,
-   * concise compliance advisory disclosure, and right-aligned Page X of Y.
+   * concise compliance advisory disclosure, right-aligned Facility/Method/Reference/Generated
+   * block on the last page footer, and Page X of Y.
    * ZERO solid white containers.
    */
   function renderLenderPdfPageDecorations(doc, lender, runningTitle, refCode, disclaimerText, fontName) {
@@ -2346,11 +2551,38 @@
     var asset = (window.LENDER_ASSETS && (window.LENDER_ASSETS[lender.id] || window.LENDER_ASSETS[lender.key])) || lender;
     var primaryBrand = lender.primaryColor || asset.primaryColor || [15, 39, 71];
     var secondaryBrand = lender.secondaryColor || asset.secondaryColor || [15, 139, 113];
+    var textDark = [16, 32, 51];
     var textMuted = [82, 97, 115];
     var textLight = [123, 136, 151];
     var borderStroke = lender.borderStroke || asset.borderStroke || [217, 227, 239];
     var logoData = lender.logoBase64 || asset.logoBase64 || lender.faviconBase64 || asset.faviconBase64;
     var aspect = lender.logoAspect || asset.logoAspect || 1;
+
+    var storedMeta = doc.__lenderPdfMeta || {};
+    var effectiveRefCode = String(refCode || storedMeta.refCode || '');
+    var generatedDate = storedMeta.generatedDate || new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    var facilityMethod = storedMeta.facilityMethod || '';
+    var facilityLabel = String(lender.shortName || lender.name || (asset && (asset.shortName || asset.name)) || '');
+
+    var styleCfg = getLenderPdfStyle(lender);
+    var metaMap = {
+      facility: 'Facility: ' + facilityLabel,
+      method: facilityMethod ? ('Method: ' + String(facilityMethod)) : '',
+      reference: 'Reference: ' + String(effectiveRefCode),
+      generated: 'Generated: ' + String(generatedDate)
+    };
+    var metaOrder = ['facility', 'reference', 'method', 'generated'];
+    var footerMetaItems = [];
+    for (var k = 0; k < metaOrder.length; k++) {
+      var key = metaOrder[k];
+      if (metaMap[key]) {
+        footerMetaItems.push({
+          key: key,
+          text: metaMap[key],
+          isFacility: key === 'facility'
+        });
+      }
+    }
 
     var totalPages = doc.getNumberOfPages();
     for (var i = 1; i <= totalPages; i++) {
@@ -2385,32 +2617,83 @@
         doc.setFont(fontName, 'bold');
         doc.setFontSize(8);
         doc.setTextColor(255, 255, 255);
-        doc.text(String(runningTitle || ((lender.shortName || lender.name) + ' — Loan Repayment Schedule')), runningTitleX, 13);
-
-        var subtextColor = asset.headerSubtextColor || [220, 235, 250];
-        doc.setFont(fontName, 'normal');
-        doc.setFontSize(7.5);
-        doc.setTextColor.apply(doc, subtextColor);
-        doc.text('Reference: ' + String(refCode || ''), 555, 13, { align: 'right' });
+        doc.text(String(runningTitle || (facilityLabel + ' — Loan Repayment Schedule')), runningTitleX, 13);
       }
+
+      var isLastPage = (i === totalPages);
+      var dividerY = isLastPage ? 800 : 804;
 
       // Footer divider & legal disclaimer
       doc.setDrawColor.apply(doc, borderStroke);
       doc.setLineWidth(0.5);
-      doc.line(40, 804, 555, 804);
+      doc.line(40, dividerY, 555, dividerY);
 
       doc.setFont(fontName, 'normal');
-      doc.setFontSize(6.5);
+      doc.setFontSize(isLastPage ? 6 : 6.5);
       doc.setTextColor.apply(doc, textMuted);
       var defaultDisclaimer = 'This repayment schedule is an estimate for informational purposes only. Actual interest calculation and repayment amounts are determined by ' +
         (lender.shortName || lender.name || 'Dixit Lending Solution') + ' in accordance with sanctioned credit terms and applicable regulatory guidelines.';
-      doc.text(String(disclaimerText || defaultDisclaimer), 40, 815, { maxWidth: 430 });
+      doc.text(String(disclaimerText || defaultDisclaimer), 40, isLastPage ? 810 : 815, { maxWidth: isLastPage ? 360 : 430 });
 
-      // Page X of Y
-      doc.setFont(fontName, 'bold');
-      doc.setFontSize(7.5);
-      doc.setTextColor.apply(doc, textLight);
-      doc.text('Page ' + i + ' of ' + totalPages, 555, 815, { align: 'right' });
+      if (isLastPage) {
+        var maxMetaW = 0;
+        for (var m = 0; m < footerMetaItems.length; m++) {
+          doc.setFont(fontName, footerMetaItems[m].isFacility ? 'bold' : 'normal');
+          doc.setFontSize(footerMetaItems[m].isFacility ? 6.8 : 5.5);
+          var w = doc.getTextWidth(footerMetaItems[m].text);
+          if (w > maxMetaW) maxMetaW = w;
+        }
+
+        var footerLayout = styleCfg.footerLayout || 'right_align';
+        var metaX = 555;
+        var metaAlign = 'right';
+
+        if (footerLayout === 'right_col') {
+          metaX = Math.max(415, 555 - maxMetaW);
+          metaAlign = null;
+        } else if (footerLayout === 'right_accent') {
+          doc.setFillColor.apply(doc, secondaryBrand);
+          doc.rect(557, 804.5, 2, 26, 'F');
+          metaX = 553;
+          metaAlign = 'right';
+        } else if (footerLayout === 'right_ruled') {
+          var ruleX = Math.max(412, 555 - maxMetaW - 6);
+          doc.setDrawColor.apply(doc, borderStroke);
+          doc.setLineWidth(0.5);
+          doc.line(ruleX, 804.5, ruleX, 830.5);
+          metaX = 555;
+          metaAlign = 'right';
+        }
+
+        var opts = metaAlign ? { align: metaAlign } : undefined;
+        var yPos = 808.5;
+        for (var j = 0; j < footerMetaItems.length; j++) {
+          var item = footerMetaItems[j];
+          if (item.isFacility) {
+            doc.setFont(fontName, 'bold');
+            doc.setFontSize(6.8);
+            doc.setTextColor.apply(doc, textDark);
+          } else {
+            doc.setFont(fontName, 'normal');
+            doc.setFontSize(5.5);
+            doc.setTextColor.apply(doc, textMuted);
+          }
+          doc.text(item.text, metaX, yPos, opts);
+          yPos += 6.8;
+        }
+
+        // Page X of Y at bottom-right below the metadata block
+        doc.setFont(fontName, 'bold');
+        doc.setFontSize(6.5);
+        doc.setTextColor.apply(doc, textLight);
+        doc.text('Page ' + i + ' of ' + totalPages, 555, 837, { align: 'right' });
+      } else {
+        // Page X of Y
+        doc.setFont(fontName, 'bold');
+        doc.setFontSize(7.5);
+        doc.setTextColor.apply(doc, textLight);
+        doc.text('Page ' + i + ' of ' + totalPages, 555, 815, { align: 'right' });
+      }
     }
   }
   window.renderLenderPdfPageDecorations = renderLenderPdfPageDecorations;

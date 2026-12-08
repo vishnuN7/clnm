@@ -1052,6 +1052,7 @@ async function runMigrations() {
     await require('./migrations/upgrade_private_communication_tables')();
     await require('./migrations/create_login_tracking_tables')();
     await require('./migrations/ensure_login_activity_schema')();
+    await require('./migrations/create_banking_partner_tables')();
   } catch (err) {
     console.error('Migration error:', err.message);
   }

@@ -1732,8 +1732,8 @@
 <script src="/js/runtime-config.js?v=20260523a"></script>
 <script src="/js/api.js?v=20261008"></script>
 <script src="/js/employee-notifications.js?v=20261111"></script>
-<script src="/js/lender-assets.js?v=20261011"></script>
-<script src="/js/calculator-hub.js?v=20261007"></script>
+<script src="/js/lender-assets.js?v=20261204g"></script>
+<script src="/js/calculator-hub.js?v=20261204d"></script>
 <script>
   const user = requireRole('admin');
   if (user) {
@@ -3304,7 +3304,10 @@
       );
     }
 
-    doc.save(`Loan_Repayment_Schedule_${lender.fileSlug}_${principal}.pdf`);
+    const pdfFileName = typeof window.getLenderPdfFilename === 'function'
+      ? window.getLenderPdfFilename(lender, 'repayment', principal)
+      : `Loan_Repayment_Schedule_${lender.fileSlug}_${principal}.pdf`;
+    doc.save(pdfFileName);
   }
 
   // Excel Export with Lender Identity & Multi-Sheet Structure

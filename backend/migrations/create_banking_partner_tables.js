@@ -16,7 +16,7 @@ async function migrate() {
         location VARCHAR(100) NULL,
         login_url TEXT NOT NULL,
         description TEXT NULL,
-        logo_url VARCHAR(255) NULL,
+        logo_url TEXT NULL,
         institution_type ENUM('Bank', 'NBFC') DEFAULT 'Bank',
         status ENUM('Active', 'Inactive') DEFAULT 'Active',
         display_order INT DEFAULT 0,
@@ -31,10 +31,30 @@ async function migrate() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `);
 
-    // Ensure location column exists if table was created previously
+    // Ensure all expected columns exist if table was created previously
     const [cols] = await connection.query('DESCRIBE banking_partner_portals');
-    if (!cols.some(c => c.Field === 'location')) {
-      await connection.query('ALTER TABLE banking_partner_portals ADD COLUMN location VARCHAR(100) NULL AFTER name');
+    const colSet = new Set(cols.map(c => String(c.Field || '').toLowerCase()));
+    const requiredCols = [
+      { name: 'location', def: 'VARCHAR(100) NULL AFTER name' },
+      { name: 'description', def: 'TEXT NULL' },
+      { name: 'logo_url', def: 'TEXT NULL' },
+      { name: 'institution_type', def: "ENUM('Bank', 'NBFC') DEFAULT 'Bank'" },
+      { name: 'status', def: "ENUM('Active', 'Inactive') DEFAULT 'Active'" },
+      { name: 'display_order', def: 'INT DEFAULT 0' },
+      { name: 'created_by', def: 'INT NULL' },
+      { name: 'updated_by', def: 'INT NULL' },
+      { name: 'deleted_at', def: 'TIMESTAMP NULL DEFAULT NULL' }
+    ];
+    for (const col of requiredCols) {
+      if (!colSet.has(col.name)) {
+        try {
+          await connection.query(`ALTER TABLE banking_partner_portals ADD COLUMN ${col.name} ${col.def}`);
+        } catch (colErr) {
+          if (colErr.code !== 'ER_DUP_FIELDNAME' && colErr.errno !== 1060) {
+            console.warn(`Warning adding column ${col.name} to banking_partner_portals:`, colErr.message);
+          }
+        }
+      }
     }
 
     // 2. employee_portal_access (Level A)

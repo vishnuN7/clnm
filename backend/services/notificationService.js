@@ -629,9 +629,19 @@ class NotificationService {
   async archiveNotification(userId, notificationId) {
     await db.query(`
       UPDATE notification_recipients
-      SET is_archived = 1, archived_at = NOW(), updated_at = NOW()
+      SET is_archived = 1,
+          archived_at = NOW(),
+          is_read = 1,
+          read_at = COALESCE(read_at, NOW()),
+          updated_at = NOW()
       WHERE user_id = ? AND notification_id = ?
     `, [userId, notificationId]);
+
+    await db.query(`
+      UPDATE callback_reminders
+      SET status = 'completed', updated_at = NOW()
+      WHERE employee_id = ? AND notification_id = ?
+    `, [userId, notificationId]).catch(() => {});
 
     const unreadCount = await this.getUnreadCount(userId);
 

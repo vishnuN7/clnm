@@ -29,6 +29,8 @@
     user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
     coins: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>`,
     fileText: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`,
+    phoneCall: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/><path d="M14.5 2.5a6.5 6.5 0 0 1 7 7"/><path d="M14.5 6.5a2.5 2.5 0 0 1 3 3"/></svg>`,
+    edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
     alertCircle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
     megaphone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>`,
     send: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
@@ -218,6 +220,13 @@
         syncAllReadLocally();
       });
 
+      eventSource.addEventListener('notification:archived', (evt) => {
+        try {
+          const data = JSON.parse(evt.data);
+          syncArchiveLocally(data.notificationId);
+        } catch (_) {}
+      });
+
       eventSource.addEventListener('notification:delivery_ack', (evt) => {
         try {
           const data = JSON.parse(evt.data);
@@ -245,6 +254,8 @@
             syncReadStateLocally(msg.id, msg.unreadCount, false);
           } else if (msg.action === 'MARK_ALL_READ') {
             syncAllReadLocally(false);
+          } else if (msg.action === 'ARCHIVE_NOTIF') {
+            syncArchiveLocally(msg.id);
           } else if (msg.action === 'NEW_NOTIF') {
             onNewNotificationReceived(msg.notif, false); // Don't re-chime in sibling tabs
           } else if (msg.action === 'REFRESH') {
@@ -311,29 +322,61 @@
     const isRead = Boolean(n.is_read || n.isRead);
     const unreadClass = isRead ? '' : ' unread';
     const prio = (n.priority || 'normal').toLowerCase();
+    const nType = (n.type || '').toLowerCase();
+    const titleLower = String(n.title || '').toLowerCase();
 
-    // Icon selection
+    // Color-coded Icon, Row Theme & Category Tag selection
     let iconSvg = ICONS.clipboard;
     let iconClass = 'notif-icon-work';
+    let typeClass = 'notif-type-assignment';
+    let categoryTag = '';
 
-    if (n.type === 'admin_announcement' || n.type === 'admin_message') {
+    if (nType === 'callback_reminder' || titleLower.includes('callback')) {
+      iconSvg = ICONS.phoneCall;
+      iconClass = 'notif-icon-callback';
+      typeClass = 'notif-type-callback';
+      categoryTag = `<span class="notif-tag notif-tag-callback">Callback Reminder</span>`;
+    } else if (nType === 'assignment' || titleLower.includes('assignment')) {
+      iconSvg = ICONS.clipboard;
+      iconClass = 'notif-icon-work';
+      typeClass = 'notif-type-assignment';
+      categoryTag = `<span class="notif-tag notif-tag-assignment">New Assignment</span>`;
+    } else if (nType === 'record_updated') {
+      iconSvg = ICONS.edit;
+      iconClass = 'notif-icon-record';
+      typeClass = 'notif-type-record';
+      categoryTag = `<span class="notif-tag notif-tag-record">Record Updated</span>`;
+    } else if (nType === 'admin_announcement' || nType === 'admin_message' || nType === 'message' || n.sender_role === 'admin') {
       iconSvg = ICONS.megaphone;
-      iconClass = 'notif-icon-customer';
-    } else if (n.type === 'employee_submission') {
+      iconClass = 'notif-icon-announcement';
+      typeClass = 'notif-type-announcement';
+      categoryTag = `<span class="notif-tag notif-tag-announcement">Official Announcement</span>`;
+    } else if (nType === 'employee_submission') {
       iconSvg = ICONS.checkCircle;
       iconClass = 'notif-icon-success';
-    } else if (n.type === 'customer_created') {
+      typeClass = 'notif-type-submission';
+      categoryTag = `<span class="notif-tag notif-tag-submission">Assigned Records Submission</span>`;
+    } else if (nType === 'customer_created' || nType === 'customer') {
       iconSvg = ICONS.user;
       iconClass = 'notif-icon-customer';
-    } else if (n.type === 'loan_application_submitted' || n.type === 'loan') {
+      typeClass = 'notif-type-customer';
+      categoryTag = `<span class="notif-tag notif-tag-customer">New Customer</span>`;
+    } else if (nType === 'loan_application_submitted' || nType === 'loan') {
       iconSvg = ICONS.coins;
       iconClass = 'notif-icon-loan';
-    } else if (n.type === 'document_uploaded') {
+      typeClass = 'notif-type-loan';
+      categoryTag = `<span class="notif-tag notif-tag-loan">Loan Application</span>`;
+    } else if (nType === 'document_uploaded') {
       iconSvg = ICONS.fileText;
-      iconClass = 'notif-icon-work';
+      iconClass = 'notif-icon-document';
+      typeClass = 'notif-type-document';
+      categoryTag = `<span class="notif-tag notif-tag-document">Document Uploaded</span>`;
     }
 
-    if (prio === 'urgent') iconClass = 'notif-icon-urgent';
+    if (prio === 'urgent' || prio === 'critical') {
+      iconClass = 'notif-icon-urgent';
+      typeClass += ' notif-type-urgent';
+    }
 
     // Priority pill
     let priorityPill = '';
@@ -343,22 +386,10 @@
       priorityPill = `<span class="notif-priority-pill notif-priority-important">Important</span>`;
     }
 
-    // Category / Context Tag
-    let categoryTag = '';
-    if (n.sender_role === 'admin') {
-      categoryTag = `<span class="notif-tag" style="background:rgba(37,211,102,0.12);color:#128c7e;border:1px solid rgba(37,211,102,0.25);">Official Announcement</span>`;
-    } else if (n.type === 'employee_submission') {
-      categoryTag = `<span class="notif-tag" style="background:rgba(16,185,129,0.12);color:#059669;border:1px solid rgba(16,185,129,0.25);">Assigned Records Submission</span>`;
-    } else if (n.type === 'customer_created') {
-      categoryTag = `<span class="notif-tag" style="background:rgba(14,165,233,0.12);color:#0284c7;border:1px solid rgba(14,165,233,0.25);">New Customer</span>`;
-    } else if (n.type === 'loan_application_submitted') {
-      categoryTag = `<span class="notif-tag" style="background:rgba(168,85,247,0.12);color:#9333ea;border:1px solid rgba(168,85,247,0.25);">Loan Application</span>`;
-    }
-
     const actionUrl = n.action_url || n.link_url || n.linkUrl || '';
 
     return `
-      <div class="notif-item${unreadClass}" id="notif-card-${n.id}" onclick="CLNNotifications.handleClick(${n.id}, '${escapeHtml(actionUrl)}')">
+      <div class="notif-item${unreadClass} ${typeClass}" id="notif-card-${n.id}" onclick="CLNNotifications.handleClick(${n.id}, '${escapeHtml(actionUrl)}')">
         <div class="notif-icon-wrap ${iconClass}">${iconSvg}</div>
         <div class="notif-content">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px;">
@@ -372,8 +403,7 @@
           </div>
         </div>
         <div class="notif-item-actions">
-          ${!isRead ? `<button class="notif-dismiss-btn" onclick="event.stopPropagation();CLNNotifications.markOneRead(${n.id})" title="Mark read">${ICONS.check}</button>` : ''}
-          <button class="notif-delete-btn" onclick="event.stopPropagation();CLNNotifications.deleteSingle(${n.id})" title="Archive notification">${ICONS.trash}</button>
+          <button class="notif-done-btn" onclick="event.stopPropagation();CLNNotifications.completeNotification(${n.id})" title="Mark done &amp; remove from notifications">${ICONS.check}<span>Done</span></button>
         </div>
       </div>
     `;
@@ -386,16 +416,18 @@
 
     const toastId = `wa-toast-${n.id}-${Date.now()}`;
     const prio = (n.priority || 'normal').toLowerCase();
+    const nType = (n.type || '').toLowerCase();
     const prioClass = prio === 'urgent' ? ' toast-urgent' : (prio === 'important' ? ' toast-important' : '');
+    const typeToastClass = nType === 'callback_reminder' ? ' toast-callback' : (nType === 'assignment' ? ' toast-assignment' : '');
     const senderName = n.sender_name || (n.sender_role === 'admin' ? 'Dixit Lending Admin' : 'System Alert');
     const actionUrl = n.action_url || n.link_url || n.linkUrl || '';
 
     const toastEl = document.createElement('div');
-    toastEl.className = `cln-whatsapp-toast${prioClass}`;
+    toastEl.className = `cln-whatsapp-toast${prioClass}${typeToastClass}`;
     toastEl.id = toastId;
     toastEl.innerHTML = `
       <div class="wa-toast-icon-wrap">
-        ${n.type === 'admin_announcement' ? ICONS.megaphone : (n.type === 'employee_submission' ? ICONS.checkCircle : ICONS.bell)}
+        ${nType === 'callback_reminder' ? ICONS.phoneCall : (nType === 'assignment' ? ICONS.clipboard : (nType === 'admin_announcement' ? ICONS.megaphone : (nType === 'employee_submission' ? ICONS.checkCircle : ICONS.bell)))}
       </div>
       <div class="wa-toast-content">
         <div class="wa-toast-header">
@@ -821,28 +853,43 @@
     if (render) renderNotificationCenter();
   }
 
+  function syncArchiveLocally(id, render = true) {
+    const numId = Number(id);
+    allNotifications = allNotifications.filter(n => Number(n.id) !== numId);
+    if (render) renderNotificationCenter();
+  }
+
   function onRemoteDeliveryAck(data) {
     console.log('[NotificationEngine] Delivery confirmed for recipient:', data.employeeName);
   }
 
-  // --- Delete / Archive Notification ---
-  async function deleteSingle(id) {
-    allNotifications = allNotifications.filter(n => n.id !== id);
-    renderNotificationCenter();
+  // --- Mark Notification Done / Remove from Notification List ---
+  async function completeNotification(id) {
+    const numId = Number(id);
+    syncArchiveLocally(numId);
+    postBroadcast('ARCHIVE_NOTIF', { id: numId });
 
     try {
       const token = getToken();
       const base = getApiBaseUrl();
-      await fetch(`${base}/notifications/${id}`, {
+      const res = await fetch(`${base}/notifications/${numId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': token ? `Bearer ${token}` : '',
           'Content-Type': 'application/json'
         }
       });
+      if (!res.ok) {
+        fetchNotifications(false);
+      }
     } catch (e) {
-      console.warn('[NotificationEngine] delete error:', e);
+      console.warn('[NotificationEngine] completeNotification error:', e);
     }
+  }
+
+  // --- Delete / Archive Notification ---
+  async function deleteSingle(id) {
+    return completeNotification(id);
   }
 
   // --- Click to Navigate with In-Page Focus ---
@@ -1216,6 +1263,7 @@
     handleClick: handleNotifClick,
     markOneRead,
     markAllRead,
+    completeNotification,
     deleteSingle,
     closeToast: closeWhatsAppToast,
     openComposer,

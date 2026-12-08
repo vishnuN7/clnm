@@ -2770,6 +2770,43 @@ html.theme-transitioning .orbit-orb-core {
   background: rgba(16, 185, 129, 0.18);
 }
 
+.notif-done-btn {
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.notif-done-btn svg {
+  width: 12px;
+  height: 12px;
+}
+.notif-done-btn:hover {
+  background: #059669;
+  border-color: #059669;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+:root[data-theme='dark'] .notif-done-btn {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+:root[data-theme='dark'] .notif-done-btn:hover {
+  background: #10b981;
+  border-color: #10b981;
+  color: #042f2e;
+}
+
 /* ── Action Buttons Container ────────────────────────────────────────── */
 .notif-item-actions {
   display: flex;
@@ -2885,6 +2922,225 @@ html.theme-transitioning .orbit-orb-core {
 :root[data-theme='dark'] .notif-priority-important {
   color: #fcd34d;
   border-color: rgba(245, 158, 11, 0.4);
+}
+
+/* ── Color-Coded Notification Types (Callback vs Assignment vs Others) ── */
+.notif-icon-record {
+  background: rgba(13, 148, 136, 0.12);
+  color: #0d9488;
+}
+:root[data-theme='dark'] .notif-icon-record {
+  background: rgba(20, 184, 166, 0.18);
+  color: #2dd4bf;
+}
+
+.notif-icon-announcement {
+  background: rgba(18, 140, 126, 0.12);
+  color: #128c7e;
+}
+:root[data-theme='dark'] .notif-icon-announcement {
+  background: rgba(37, 211, 102, 0.18);
+  color: #25d366;
+}
+
+.notif-icon-document {
+  background: rgba(79, 70, 229, 0.12);
+  color: #4f46e5;
+}
+:root[data-theme='dark'] .notif-icon-document {
+  background: rgba(99, 102, 241, 0.18);
+  color: #818cf8;
+}
+
+/* Always show a subtle left color bar per notification type, brighter when unread */
+.notif-item[class*='notif-type-']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  opacity: 0.45;
+  border-radius: 0 4px 4px 0;
+}
+.notif-item.unread[class*='notif-type-']::before {
+  width: 4px;
+  opacity: 1;
+}
+
+/* Callback Reminder — Warm Amber / Orange */
+.notif-item.notif-type-callback {
+  background: rgba(245, 158, 11, 0.035);
+}
+.notif-item.notif-type-callback.unread {
+  background: rgba(245, 158, 11, 0.085);
+}
+.notif-item.notif-type-callback:hover {
+  background: rgba(245, 158, 11, 0.13);
+}
+.notif-item.notif-type-callback::before {
+  background: #f59e0b;
+}
+.notif-item.notif-type-callback .notif-title {
+  color: #92400e;
+}
+:root[data-theme='dark'] .notif-item.notif-type-callback {
+  background: rgba(245, 158, 11, 0.05);
+}
+:root[data-theme='dark'] .notif-item.notif-type-callback.unread {
+  background: rgba(245, 158, 11, 0.11);
+}
+:root[data-theme='dark'] .notif-item.notif-type-callback:hover {
+  background: rgba(245, 158, 11, 0.16);
+}
+:root[data-theme='dark'] .notif-item.notif-type-callback .notif-title {
+  color: #fcd34d;
+}
+
+/* New Assignment — Royal Blue */
+.notif-item.notif-type-assignment {
+  background: rgba(59, 130, 246, 0.025);
+}
+.notif-item.notif-type-assignment.unread {
+  background: rgba(59, 130, 246, 0.075);
+}
+.notif-item.notif-type-assignment:hover {
+  background: rgba(59, 130, 246, 0.11);
+}
+.notif-item.notif-type-assignment::before {
+  background: #2563eb;
+}
+.notif-item.notif-type-assignment .notif-title {
+  color: #1e40af;
+}
+:root[data-theme='dark'] .notif-item.notif-type-assignment {
+  background: rgba(59, 130, 246, 0.045);
+}
+:root[data-theme='dark'] .notif-item.notif-type-assignment.unread {
+  background: rgba(59, 130, 246, 0.1);
+}
+:root[data-theme='dark'] .notif-item.notif-type-assignment:hover {
+  background: rgba(59, 130, 246, 0.14);
+}
+:root[data-theme='dark'] .notif-item.notif-type-assignment .notif-title {
+  color: #93c5fd;
+}
+
+/* Record Update — Teal */
+.notif-item.notif-type-record::before { background: #0d9488; }
+.notif-item.notif-type-record.unread { background: rgba(13, 148, 136, 0.07); }
+
+/* Customer — Sky Blue */
+.notif-item.notif-type-customer::before { background: #0284c7; }
+.notif-item.notif-type-customer.unread { background: rgba(14, 165, 233, 0.07); }
+
+/* Loan — Purple */
+.notif-item.notif-type-loan::before { background: #9333ea; }
+.notif-item.notif-type-loan.unread { background: rgba(168, 85, 247, 0.07); }
+
+/* Submission — Emerald */
+.notif-item.notif-type-submission::before { background: #059669; }
+.notif-item.notif-type-submission.unread { background: rgba(16, 185, 129, 0.07); }
+
+/* Document — Indigo */
+.notif-item.notif-type-document::before { background: #4f46e5; }
+.notif-item.notif-type-document.unread { background: rgba(79, 70, 229, 0.07); }
+
+/* Announcement — WhatsApp Emerald */
+.notif-item.notif-type-announcement::before { background: #128c7e; }
+.notif-item.notif-type-announcement.unread { background: rgba(37, 211, 102, 0.07); }
+
+/* Urgent override */
+.notif-item.notif-type-urgent::before { background: #dc2626; }
+.notif-item.notif-type-urgent.unread { background: rgba(239, 68, 68, 0.09); }
+
+/* Category Tag Colors */
+.notif-tag-callback {
+  background: rgba(245, 158, 11, 0.15);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.32);
+}
+:root[data-theme='dark'] .notif-tag-callback {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.36);
+}
+
+.notif-tag-assignment {
+  background: rgba(59, 130, 246, 0.12);
+  color: #1d4ed8;
+  border: 1px solid rgba(59, 130, 246, 0.26);
+}
+:root[data-theme='dark'] .notif-tag-assignment {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+.notif-tag-record {
+  background: rgba(13, 148, 136, 0.12);
+  color: #0f766e;
+  border: 1px solid rgba(13, 148, 136, 0.26);
+}
+:root[data-theme='dark'] .notif-tag-record {
+  background: rgba(20, 184, 166, 0.2);
+  color: #5eead4;
+  border-color: rgba(20, 184, 166, 0.35);
+}
+
+.notif-tag-announcement {
+  background: rgba(37, 211, 102, 0.12);
+  color: #128c7e;
+  border: 1px solid rgba(37, 211, 102, 0.25);
+}
+:root[data-theme='dark'] .notif-tag-announcement {
+  background: rgba(37, 211, 102, 0.18);
+  color: #4ade80;
+  border-color: rgba(37, 211, 102, 0.32);
+}
+
+.notif-tag-submission {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+:root[data-theme='dark'] .notif-tag-submission {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.32);
+}
+
+.notif-tag-customer {
+  background: rgba(14, 165, 233, 0.12);
+  color: #0284c7;
+  border: 1px solid rgba(14, 165, 233, 0.25);
+}
+:root[data-theme='dark'] .notif-tag-customer {
+  background: rgba(14, 165, 233, 0.2);
+  color: #7dd3fc;
+  border-color: rgba(14, 165, 233, 0.32);
+}
+
+.notif-tag-loan {
+  background: rgba(168, 85, 247, 0.12);
+  color: #9333ea;
+  border: 1px solid rgba(168, 85, 247, 0.25);
+}
+:root[data-theme='dark'] .notif-tag-loan {
+  background: rgba(168, 85, 247, 0.2);
+  color: #d8b4fe;
+  border-color: rgba(168, 85, 247, 0.32);
+}
+
+.notif-tag-document {
+  background: rgba(79, 70, 229, 0.12);
+  color: #4f46e5;
+  border: 1px solid rgba(79, 70, 229, 0.25);
+}
+:root[data-theme='dark'] .notif-tag-document {
+  background: rgba(99, 102, 241, 0.2);
+  color: #a5b4fc;
+  border-color: rgba(99, 102, 241, 0.32);
 }
 
 /* ── Global Smart Row Focus & Highlight Animation ─────────────────── */
@@ -5428,8 +5684,12 @@ input.password-input,
 .cln-whatsapp-toast.toast-urgent {
   border-left-color: #ef4444;
 }
-.cln-whatsapp-toast.toast-important {
+.cln-whatsapp-toast.toast-important,
+.cln-whatsapp-toast.toast-callback {
   border-left-color: #f59e0b;
+}
+.cln-whatsapp-toast.toast-assignment {
+  border-left-color: #2563eb;
 }
 .cln-whatsapp-toast.hide {
   opacity: 0;
@@ -5466,9 +5726,14 @@ input.password-input,
   background: rgba(239, 68, 68, 0.14);
   color: #ef4444;
 }
-.cln-whatsapp-toast.toast-important .wa-toast-icon-wrap {
+.cln-whatsapp-toast.toast-important .wa-toast-icon-wrap,
+.cln-whatsapp-toast.toast-callback .wa-toast-icon-wrap {
   background: rgba(245, 158, 11, 0.14);
-  color: #f59e0b;
+  color: #d97706;
+}
+.cln-whatsapp-toast.toast-assignment .wa-toast-icon-wrap {
+  background: rgba(37, 99, 235, 0.14);
+  color: #2563eb;
 }
 .wa-toast-content {
   flex: 1;
@@ -5494,8 +5759,12 @@ input.password-input,
 .cln-whatsapp-toast.toast-urgent .wa-toast-sender {
   color: #ef4444;
 }
-.cln-whatsapp-toast.toast-important .wa-toast-sender {
-  color: #f59e0b;
+.cln-whatsapp-toast.toast-important .wa-toast-sender,
+.cln-whatsapp-toast.toast-callback .wa-toast-sender {
+  color: #d97706;
+}
+.cln-whatsapp-toast.toast-assignment .wa-toast-sender {
+  color: #2563eb;
 }
 .wa-toast-time {
   font-size: 11px;
@@ -5545,8 +5814,12 @@ input.password-input,
 .cln-whatsapp-toast.toast-urgent .wa-toast-btn-primary {
   background: #ef4444;
 }
-.cln-whatsapp-toast.toast-important .wa-toast-btn-primary {
-  background: #f59e0b;
+.cln-whatsapp-toast.toast-important .wa-toast-btn-primary,
+.cln-whatsapp-toast.toast-callback .wa-toast-btn-primary {
+  background: #d97706;
+}
+.cln-whatsapp-toast.toast-assignment .wa-toast-btn-primary {
+  background: #2563eb;
 }
 .wa-toast-btn-dismiss {
   background: transparent;

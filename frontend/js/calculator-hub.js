@@ -754,7 +754,10 @@
       );
     }
 
-    doc.save('Loan_Repayment_Schedule_Flat_' + lender.fileSlug + '_' + principal + '.pdf');
+    var pdfFileName = typeof window.getLenderPdfFilename === 'function'
+      ? window.getLenderPdfFilename(lender, 'flat', principal)
+      : ('Loan_Repayment_Schedule_Flat_' + lender.fileSlug + '_' + principal + '.pdf');
+    doc.save(pdfFileName);
   }
 
   function exportFlatExcel() {
@@ -1118,7 +1121,10 @@
       );
     }
 
-    doc.save('Loan_Comparison_' + lender1.fileSlug + '_' + lender2.fileSlug + '_' + principal + '.pdf');
+    var pdfFileName = typeof window.getLenderPdfFilename === 'function'
+      ? window.getLenderPdfFilename(betterLender, 'compare', principal, betterLender === lender1 ? lender2 : lender1)
+      : ('Loan_Comparison_' + lender1.fileSlug + '_' + lender2.fileSlug + '_' + principal + '.pdf');
+    doc.save(pdfFileName);
   }
 
   function exportCompareExcel() {
@@ -1740,7 +1746,10 @@
       );
     }
 
-    doc.save('Loan_Eligibility_Assessment_' + lender.fileSlug + '_' + principal + '.pdf');
+    var pdfFileName = typeof window.getLenderPdfFilename === 'function'
+      ? window.getLenderPdfFilename(lender, 'eligibility', principal)
+      : ('Loan_Eligibility_Assessment_' + lender.fileSlug + '_' + principal + '.pdf');
+    doc.save(pdfFileName);
   }
 
   function exportEligExcel() {
@@ -2372,7 +2381,10 @@
       );
     }
 
-    doc.save('Balance_Transfer_Analysis_' + newLender.fileSlug + '_' + principal + '.pdf');
+    var pdfFileName = typeof window.getLenderPdfFilename === 'function'
+      ? window.getLenderPdfFilename(newLender, 'transfer', principal)
+      : ('Balance_Transfer_Analysis_' + newLender.fileSlug + '_' + principal + '.pdf');
+    doc.save(pdfFileName);
   }
 
   function exportTransferExcel() {
