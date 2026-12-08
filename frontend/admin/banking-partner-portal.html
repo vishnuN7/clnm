@@ -2477,7 +2477,8 @@ async function savePortal() {
       closePortalModal();
       await loadAllData();
     } else {
-      alert(d?.message || 'Failed to save portal.');
+      console.error('Save portal failed:', res);
+      alert(d?.message || `Failed to save portal (HTTP ${res?.status || 'unknown'}).`);
     }
   } catch (err) {
     console.error('Error saving portal:', err);
